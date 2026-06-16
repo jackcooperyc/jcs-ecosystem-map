@@ -1,0 +1,45 @@
+:root {
+  color-scheme: dark;
+
+  --uin-bg-deep: #07090d;
+  --uin-bg-base: #0d1117;
+  --uin-bg-panel: #161b22;
+  --uin-bg-glass: rgba(255, 255, 255, 0.04);
+  --uin-border: rgba(255, 255, 255, 0.08);
+  --uin-border-glass: rgba(255, 255, 255, 0.1);
+
+  --uin-text: #f0f6fc;
+  --uin-text-muted: #8b949e;
+
+  --uin-accent-primary: #00c2a8;
+  --uin-accent-muted: rgba(0, 194, 168, 0.15);
+  --uin-glow-teal: rgba(0, 194, 168, 0.35);
+
+  --font-display: "Archivo Black", "DM Sans", system-ui, sans-serif;
+  --font: "DM Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius: 12px;
+  --radius-lg: 16px;
+
+  --bg-deep: var(--uin-bg-deep);
+  --bg-panel: var(--uin-bg-panel);
+  --border: var(--uin-border);
+  --text: var(--uin-text);
+  --muted: var(--uin-text-muted);
+  --accent: var(--uin-accent-primary);
+}
+
+.uin-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(0, 194, 168, 0.1);
+  border: 1px solid rgba(0, 194, 168, 0.22);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--uin-accent-primary);
+  font-weight: 700;
+}
