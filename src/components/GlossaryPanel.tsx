@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { GLOSSARY_ENTRIES, searchGlossary } from "../architecture/glossary";
 import type { LensId } from "../architecture/lenses";
 
@@ -19,7 +19,16 @@ export function GlossaryPanel({
   onClose,
   onSelectLens,
 }: Props) {
-  const results = useMemo(() => searchGlossary(query), [query]);
+  const entries = useMemo(() => (query ? searchGlossary(query) : GLOSSARY_ENTRIES), [query]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -32,6 +41,10 @@ export function GlossaryPanel({
           </h2>
           <p className="glossary-panel__lede">
             Key nodes in the JCS ecosystem. Select a term to jump to its lens.
+          </p>
+          <p className="glossary-panel__meta" aria-live="polite">
+            {entries.length} {entries.length === 1 ? "term" : "terms"}
+            {query ? ` matching “${query}”` : ""}
           </p>
         </div>
         <button type="button" className="glossary-panel__close" onClick={onClose} aria-label="Close glossary">
@@ -46,30 +59,37 @@ export function GlossaryPanel({
           value={query}
           placeholder="Search brands, UIN, Shop…"
           onChange={(e) => onQueryChange(e.target.value)}
+          autoFocus
         />
       </label>
 
-      <ul className="glossary-panel__list">
-        {(query ? results : GLOSSARY_ENTRIES).map((entry) => {
-          const primaryLens = entry.lensIds[0] as LensId | undefined;
-          const highlighted = entry.lensIds.includes(activeLens);
-          return (
-            <li key={entry.id} className={highlighted ? "glossary-panel__item--highlight" : undefined}>
-              <button
-                type="button"
-                className="glossary-panel__item"
-                onClick={() => {
-                  if (primaryLens) onSelectLens(primaryLens);
-                  onClose();
-                }}
-              >
-                <span className="glossary-panel__term">{entry.term}</span>
-                <span className="glossary-panel__summary">{entry.summary}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {entries.length === 0 ? (
+        <p className="glossary-panel__empty" role="status">
+          No terms match “{query}”. Try a shorter keyword like UIN, Shop, or BudBook.
+        </p>
+      ) : (
+        <ul className="glossary-panel__list">
+          {entries.map((entry) => {
+            const primaryLens = entry.lensIds[0] as LensId | undefined;
+            const highlighted = entry.lensIds.includes(activeLens);
+            return (
+              <li key={entry.id} className={highlighted ? "glossary-panel__item--highlight" : undefined}>
+                <button
+                  type="button"
+                  className="glossary-panel__item"
+                  onClick={() => {
+                    if (primaryLens) onSelectLens(primaryLens);
+                    onClose();
+                  }}
+                >
+                  <span className="glossary-panel__term">{entry.term}</span>
+                  <span className="glossary-panel__summary">{entry.summary}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </aside>
   );
 }

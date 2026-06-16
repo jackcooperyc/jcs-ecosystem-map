@@ -20,8 +20,29 @@ function ensureMermaid(mermaid: typeof mermaidModule) {
   if (initialized) return;
   mermaid.initialize({
     startOnLoad: false,
-    theme: "dark",
+    theme: "base",
     securityLevel: "strict",
+    themeVariables: {
+      background: "#ffffff",
+      primaryColor: "#eef2f6",
+      primaryTextColor: "#1a2332",
+      primaryBorderColor: "#c5ced8",
+      secondaryColor: "#f8fafc",
+      secondaryTextColor: "#3d4a5c",
+      secondaryBorderColor: "#d1dae4",
+      tertiaryColor: "#f1f5f9",
+      tertiaryTextColor: "#64748b",
+      tertiaryBorderColor: "#dbe2ea",
+      lineColor: "#7a8a9a",
+      textColor: "#1a2332",
+      mainBkg: "#f4f6f9",
+      nodeBorder: "#b8c4d0",
+      clusterBkg: "#f8fafc",
+      clusterBorder: "#d0d9e3",
+      titleColor: "#1a2332",
+      edgeLabelBackground: "#f8fafc",
+      nodeTextColor: "#1a2332",
+    },
   });
   initialized = true;
 }
@@ -167,10 +188,11 @@ export function MermaidDiagram({
 
   return (
     <figure
-      className={`diagram ${compactToolbar ? "diagram--compact" : ""}`}
+      className={`diagram ${compactToolbar ? "diagram--compact" : ""} ${svgReady ? "" : "diagram--loading"}`.trim()}
       aria-label={labelledBy ? undefined : "Ecosystem diagram"}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
+      aria-busy={!svgReady && !error}
       style={{ "--diagram-zoom": String(zoom) } as CSSProperties}
     >
       <div className="diagram__toolbar" role="toolbar" aria-label="Diagram controls">
@@ -208,14 +230,16 @@ export function MermaidDiagram({
           </button>
         </div>
 
-        <button type="button" className="diagram__btn" disabled={!svgReady} onClick={downloadSvg}>
-          Export SVG
-        </button>
-        {statusMessage ? (
-          <span className="diagram__status" role="status">
-            {statusMessage}
-          </span>
-        ) : null}
+        <div className="diagram__actions">
+          <button type="button" className="diagram__btn" disabled={!svgReady} onClick={downloadSvg}>
+            Export SVG
+          </button>
+          {statusMessage ? (
+            <span className="diagram__status" role="status">
+              {statusMessage}
+            </span>
+          ) : null}
+        </div>
       </div>
 
       <div className="diagram__viewport">
